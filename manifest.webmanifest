@@ -1,11 +1,11 @@
 {
-  "name": "Drinkranking – Kompiskväll",
+  "name": "Julens Drinkranking – Kompiskväll",
   "short_name": "Drinkranking",
-  "description": "Anonym drinkranking på en enda telefon för kompiskvällen",
+  "description": "Julig och anonym drinkranking på en enda telefon för kompiskvällen",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0b0c10",
-  "theme_color": "#0b0c10",
+  "background_color": "#071410",
+  "theme_color": "#071410",
   "lang": "sv",
   "icons": [
     {

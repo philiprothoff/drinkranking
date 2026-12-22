@@ -2,16 +2,17 @@ export const STORAGE_KEY = "drinkranking_v1";
 
 export const DRINK_EMOJIS = [
   "🍸", "🍹", "🥃", "🍷", "🍺", "🥂",
-  "🍾", "☕", "🍋", "🍒", "🔥", "🧉"
+  "🍾", "☕", "🍋", "🍒", "🔥", "🧉",
+  "🎄", "✨", "🎅", "❄️", "🎁", "⭐"
 ];
 
 export const EXAMPLE_DRINKS = [
-  { name: "Tequila Sunrise", note: "Tequila, apelsinjuice & grenadin", emoji: "🍹" },
-  { name: "Gin & Tonic", note: "Gin, tonic, is & lime", emoji: "🍸" },
-  { name: "Espresso Martini", note: "Vodka, kaffelikör & espresso", emoji: "☕" },
-  { name: "Whiskey Sour", note: "Bourbon, citron & sockerlag", emoji: "🥃" },
   { name: "Glögg Spritz", note: "Vit glögg, prosecco & rosmarin", emoji: "🥂" },
-  { name: "Jul-Mule", note: "Rom, tranbär, lime & ginger beer", emoji: "🔥" }
+  { name: "Jul-Mule", note: "Mörk rom, tranbär, lime & ginger beer", emoji: "🍹" },
+  { name: "Pepparkaks-Espresso Martini", note: "Vodka, kaffelikör, espresso & pepparkaka", emoji: "☕" },
+  { name: "Vinter-GT", note: "Gin, tonic, klementin & rosmarin", emoji: "🍸" },
+  { name: "Rom & Julmust", note: "Mörk rom, iskall julmust & lime", emoji: "🎄" },
+  { name: "Varm Äppelmust & Rom", note: "Varm äppelmust, kanelstång & mörk rom", emoji: "🔥" }
 ];
 
 export function createInitialState() {
@@ -300,7 +301,7 @@ export function buildShareSummary(state) {
   const { totalBallots, ranked, topFavorite } = computeResults(state);
   const medals = ["🥇", "🥈", "🥉"];
   const lines = [
-    "🍸 Kvällens Drinkranking",
+    "🎄 Julens Drinkranking",
     `${totalBallots} ${totalBallots === 1 ? "anonym röst" : "anonyma röster"}`,
     ""
   ];

@@ -37,7 +37,13 @@ function createBlankBallot() {
 }
 
 function persist() {
-  state = saveState(window.localStorage, state);
+  try {
+    state = saveState(window.localStorage, state);
+    return true;
+  } catch {
+    showToast("Kunde inte spara lokalt (kontrollera privat läge i Safari)");
+    return false;
+  }
 }
 
 function escapeHtml(str) {
@@ -73,7 +79,7 @@ function setView(nextView) {
   }
   ui.view = nextView;
   render();
-  window.scrollTo({ top: 0, behavior: "instant" });
+  window.scrollTo(0, 0);
 }
 
 function startVoting() {
@@ -107,6 +113,7 @@ async function copyText(text) {
   ta.style.opacity = "0";
   document.body.appendChild(ta);
   ta.select();
+  ta.setSelectionRange(0, text.length);
   let ok = false;
   try {
     ok = document.execCommand("copy");
@@ -148,7 +155,7 @@ function render() {
 
 function renderBottomNav() {
   const tabs = [
-    { id: "host", ico: "🍸", label: "Drinkar" },
+    { id: "host", ico: "🎄", label: "Drinkar" },
     { id: "results", ico: "🏆", label: "Resultat" },
     { id: "manage", ico: "⚙️", label: "Kvällen" }
   ];
@@ -178,8 +185,8 @@ function renderHostView() {
   const drinksHtml = hasDrinks
     ? `
       <div class="section-label">
-        <span>Drinklista (${state.drinks.length})</span>
-        <span>Du kan lägga till fler när som helst</span>
+        <span>✨ Drinklista (${state.drinks.length})</span>
+        <span>Lägg till fler när som helst</span>
       </div>
       <div class="drink-list">
         ${state.drinks
@@ -203,15 +210,15 @@ function renderHostView() {
     `
     : `
       <div class="card empty-state" style="margin-top: 16px;">
-        <div class="empty-icon" aria-hidden="true">🍸</div>
-        <h2 class="empty-title">Inga drinkar tillagda än</h2>
-        <p class="empty-desc">Lägg till en egen drink ovan eller tryck på ett förslag för att komma igång direkt.</p>
+        <div class="empty-icon" aria-hidden="true">🎄</div>
+        <h2 class="empty-title">Inga juldrinkar tillagda än</h2>
+        <p class="empty-desc">Lägg till en egen drink ovan eller tryck på ett juligt förslag för att komma igång direkt.</p>
         <div class="suggestion-grid">
           ${EXAMPLE_DRINKS.map(
             (ex, i) => `
             <button type="button" class="suggestion-chip" data-add-example="${i}">
               <span aria-hidden="true">${ex.emoji}</span>
-              <span>${escapeHtml(ex.name)}</span>
+              <span class="chip-name">${escapeHtml(ex.name)}</span>
               <span class="plus" aria-hidden="true">+</span>
             </button>
           `
@@ -223,8 +230,8 @@ function renderHostView() {
   return `
     <header class="top-header">
       <div>
-        <div class="brand-kicker">Kompiskväll · 100% lokalt</div>
-        <h1 class="page-title">Kvällens drinkar</h1>
+        <div class="brand-kicker">✦ Julens kompiskväll · 100 % lokalt ✦</div>
+        <h1 class="page-title">Julens drinkar</h1>
       </div>
       <div class="vote-pill ${count === 0 ? "muted" : ""}">
         <span aria-hidden="true">${count === 0 ? "🥂" : "🔒"}</span>
@@ -253,7 +260,7 @@ function renderHostView() {
             class="text-input"
             type="text"
             maxlength="60"
-            placeholder="t.ex. Tequila Sunrise"
+            placeholder="t.ex. Glögg Spritz"
             value="${escapeHtml(ui.newDrink.name)}"
             autocomplete="off"
             required
@@ -266,7 +273,7 @@ function renderHostView() {
             class="text-input"
             type="text"
             maxlength="90"
-            placeholder="t.ex. Tequila, apelsinjuice & grenadin"
+            placeholder="t.ex. Vit glögg, prosecco & rosmarin"
             value="${escapeHtml(ui.newDrink.note)}"
             autocomplete="off"
           >
@@ -300,12 +307,12 @@ function renderVoteView() {
 
   return `
     <div class="vote-topbar">
-      <div class="vote-progress">Bedömt ${ratedCount} av ${totalCount}</div>
+      <div class="vote-progress">✨ Bedömt ${ratedCount} av ${totalCount}</div>
       <button type="button" class="cancel-link" data-action="cancel-vote">Avbryt</button>
     </div>
 
     <header style="margin-bottom: 18px;">
-      <div class="brand-kicker">Hemlig & anonym röstsedel</div>
+      <div class="brand-kicker">✦ Hemlig & anonym julröstsedel ✦</div>
       <h1 class="page-title">Anonym röstning</h1>
       <p class="page-subtitle">Ge varje drink 1–10 eller markera "Inte smakat". Du kan även välja en favorit för kvällen.</p>
     </header>
@@ -382,7 +389,7 @@ function renderVoteView() {
 function renderHandoffView() {
   return `
     <section class="handoff-screen">
-      <div class="handoff-badge" aria-hidden="true">✓</div>
+      <div class="handoff-badge" aria-hidden="true">🎄</div>
       <h1 class="handoff-title">Tack! Din röst är sparad anonymt.</h1>
       <p class="handoff-text">
         Dina betyg har blandats in helt anonymt. Röstsedeln är rensad – lämna vidare telefonen till nästa kompis!
@@ -406,14 +413,14 @@ function renderResultsView() {
     return `
       <header class="top-header">
         <div>
-          <div class="brand-kicker">Hemligt tills alla är klara</div>
+          <div class="brand-kicker">✦ Hemligt tills alla är klara ✦</div>
           <h1 class="page-title">Resultat & Prispall</h1>
         </div>
       </header>
 
       <section class="card gate-card">
-        <div class="gate-icon" aria-hidden="true">🏆</div>
-        <h2 class="gate-title">Dags att avslöja resultatet?</h2>
+        <div class="gate-icon" aria-hidden="true">🎁</div>
+        <h2 class="gate-title">Dags att avslöja julens vinnare?</h2>
         <p class="gate-desc">
           Är alla klara? Resultatet avslöjas på skärmen.<br>
           <strong>${escapeHtml(voteCountLabel(results.totalBallots))}</strong>.
@@ -488,7 +495,7 @@ function renderResultsView() {
     results.ranked.length > 0
       ? `
         <div class="section-label">
-          <span>Fullständig topplista</span>
+          <span>✨ Fullständig topplista</span>
           <span>Snittbetyg (1–10)</span>
         </div>
         <div class="leader-list">
@@ -513,7 +520,7 @@ function renderResultsView() {
                     <div class="leader-bar-fill" style="width: ${pct.toFixed(1)}%"></div>
                   </div>
                   <div class="leader-meta">
-                    <span>${item.count} ${item.count === 1 ? "betyg" : "betyg"}</span>
+                    <span>${item.count} betyg</span>
                     <span>Spann ${item.min}–${item.max}</span>
                     ${
                       item.favoriteCount > 0
@@ -562,11 +569,11 @@ function renderResultsView() {
   return `
     <header class="top-header">
       <div>
-        <div class="brand-kicker">Avslöjat resultat</div>
+        <div class="brand-kicker">✦ Julens avslöjade resultat ✦</div>
         <h1 class="page-title">Resultat & Prispall</h1>
       </div>
       <div class="vote-pill">
-        <span>${results.totalBallots} ${results.totalBallots === 1 ? "röst" : "röster"}</span>
+        <span>🎄 ${results.totalBallots} ${results.totalBallots === 1 ? "röst" : "röster"}</span>
       </div>
     </header>
 
@@ -592,7 +599,7 @@ function renderManageView() {
   return `
     <header class="top-header">
       <div>
-        <div class="brand-kicker">Inställningar & återställning</div>
+        <div class="brand-kicker">✦ Inställningar & återställning ✦</div>
         <h1 class="page-title">Hantera kvällen</h1>
       </div>
     </header>
@@ -952,6 +959,12 @@ modalRoot.addEventListener("click", (e) => {
     const fn = ui.modal.onConfirm;
     closeModal();
     if (typeof fn === "function") fn();
+  }
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && ui.modal) {
+    closeModal();
   }
 });
 
